@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WeatherGo - Smart weather-based destination recommendation service. Find the perfect travel destinations based on current weather conditions, budget, and activities.">
+  <meta name="keywords" content="weather, travel, destination, recommendation, Indonesia, tourism">
+  <meta name="author" content="WeatherGo">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>WeatherGo — Smart Weather-Based Destination Service</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌤️</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- CSS Files (separated by responsibility) -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/weather.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">WeatherGo</div>
+    <div class="loading-subtext">Loading your travel experience...</div>
+  </div>
+
+  <!-- ========== BACKGROUND ELEMENTS ========== -->
+  <div class="bg-grid"></div>
+  <div id="particles" class="particles"></div>
+  <div id="weather-animation" class="weather-animation-overlay"></div>
+
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav id="navbar" class="navbar">
+    <div class="container">
+      <a href="#" class="navbar-brand">
+        <i class="fas fa-cloud-sun"></i>
+        <span>WeatherGo</span>
+      </a>
+
+      <div id="nav-links" class="nav-links">
+        <a href="#hero" class="active">Home</a>
+        <a href="#weather">Weather</a>
+        <a href="#destinations">Destinations</a>
+        <a href="#nearby">Nearby</a>
+      </div>
+
+      <div id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section id="hero" class="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+    </div>
+
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="fas fa-bolt"></i>
+          AI-Powered Weather Recommendations
+        </div>
+
+        <h1>
+          Discover Your Perfect<br>
+          <span class="gradient-text">Weather Destination</span>
+        </h1>
+
+        <p>
+          Smart travel recommendations powered by real-time weather data.
+          Find the ideal destination that matches today's weather, your budget, and your adventure style.
+        </p>
+
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="hero-search-input"
+            placeholder="Search city for weather..."
+            autocomplete="off"
+            aria-label="Search city for weather">
+          <button
+            id="hero-location-btn"
+            class="btn-location"
+            title="Use my location"
+            aria-label="Use my current location">
+            <i class="fas fa-location-crosshairs"></i>
+          </button>
+          <button id="hero-search-btn" class="btn-search">
+            <i class="fas fa-paper-plane"></i> Explore
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WEATHER SECTION ========== -->
+  <section id="weather" class="section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Live Weather</span>
+        <h2>Current Weather Conditions</h2>
+        <p>Search for any city to see real-time weather data and get personalized destination recommendations.</p>
+      </div>
+
+      <!-- Weather Search Bar -->
+      <div class="search-box fade-in" style="max-width: 600px; margin: 0 auto var(--space-2xl);">
+        <i class="fas fa-search"></i>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Enter city name (e.g., Jakarta, Bali, Tokyo)..."
+          autocomplete="off"
+          aria-label="Search city">
+        <button
+          id="location-btn"
+          class="btn-location"
+          title="Use my location"
+          aria-label="Use my current location">
+          <i class="fas fa-location-crosshairs"></i>
+        </button>
+        <button id="search-btn" class="btn-search">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+
+      <!-- Weather Dashboard -->
+      <div class="weather-dashboard">
+        <div id="weather-display">
+          <!-- Weather data renders here -->
+        </div>
+        <div id="forecast-display">
+          <!-- Forecast renders here -->
+        </div>
+      </div>
+
+      <!-- Travel Score -->
+      <div id="travel-score">
+        <!-- Travel score renders here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== DESTINATIONS SECTION ========== -->
+  <section id="destinations" class="section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Smart Recommendations</span>
+        <h2 id="rec-weather-label">🌍 Explore Destinations</h2>
+        <p>Destinations dynamically recommended based on current weather conditions, your budget, and preferred activities.</p>
+      </div>
+
+      <!-- Budget Filters -->
+      <div class="filter-section fade-in">
+        <div id="budget-filters" class="filter-group">
+          <!-- Budget filter buttons render here -->
+        </div>
+
+        <!-- Activity Filters -->
+        <div class="activity-filter">
+          <div id="activity-filters" class="activity-filter-group">
+            <!-- Activity filter buttons render here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Destination Cards Grid -->
+      <div id="destinations-grid" class="destinations-grid">
+        <!-- Destination cards render here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== NEARBY SECTION ========== -->
+  <section id="nearby" class="section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Near You</span>
+        <h2>📍 Nearby Destinations</h2>
+        <p>Discover amazing destinations close to your current location, sorted by distance.</p>
+      </div>
+
+      <!-- Nearby Controls -->
+      <div class="nearby-header fade-in">
+        <div id="nearby-status" class="nearby-status">
+          <span class="status-dot"></span>
+          Click below to detect your location
+        </div>
+        <button id="nearby-refresh" class="btn btn-outline">
+          <i class="fas fa-location-crosshairs"></i>
+          Detect My Location
+        </button>
+      </div>
+
+      <!-- Nearby Cards Grid -->
+      <div id="nearby-grid" class="destinations-grid">
+        <!-- Nearby destination cards render here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3><i class="fas fa-cloud-sun"></i> WeatherGo</h3>
+          <p>Your smart companion for weather-based travel planning. Discover the perfect destinations tailored to current weather conditions.</p>
+          <div class="footer-socials">
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h4>Features</h4>
+          <a href="#weather">Live Weather</a>
+          <a href="#destinations">Destinations</a>
+          <a href="#nearby">Nearby Places</a>
+          <a href="#destinations">Budget Filter</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Categories</h4>
+          <a href="#">Beach & Coastal</a>
+          <a href="#">Mountains</a>
+          <a href="#">Cafes & Dining</a>
+          <a href="#">Cultural Sites</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Resources</h4>
+          <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeatherMap</a>
+          <a href="#">Travel Tips</a>
+          <a href="#">Safety Guide</a>
+          <a href="#">API Docs</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 WeatherGo. Built with ☁️ and ☀️ for smart travelers.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== BACK TO TOP ========== -->
+  <button id="back-to-top" aria-label="Back to top">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <!-- ========== JAVASCRIPT FILES (separated by responsibility) ========== -->
+  <!-- Order matters: dependencies load first -->
+  <script src="js/api.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/recommendation.js"></script>
+  <script src="js/nearby.js"></script>
+  <script src="js/budget-filter.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
