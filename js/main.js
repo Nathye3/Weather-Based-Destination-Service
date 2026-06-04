@@ -29,6 +29,11 @@ async function initApp() {
   // 3. Load destinations data
   await initializeDestinations();
 
+  // Initialize Map
+  if (typeof initializeMap === 'function') {
+    initializeMap();
+  }
+
   // 4. Render initial UI
   renderWeatherPlaceholder();
   renderBudgetFilters('budget-filters');

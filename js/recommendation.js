@@ -133,6 +133,11 @@ function renderDestinations(destinations, containerId) {
 
   // Trigger animations
   observeCards();
+
+  // Update map markers if leaflet map is initialized
+  if (typeof updateMapMarkers === 'function') {
+    updateMapMarkers(destinations);
+  }
 }
 
 /* ---------- Create Destination Card ---------- */
@@ -164,7 +169,7 @@ function createDestinationCard(dest, index) {
   card.innerHTML = `
     <div class="card-image">
       <img src="${dest.image}" alt="${dest.name}" loading="lazy"
-           onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 220%22><rect fill=%22%2312122a%22 width=%22400%22 height=%22220%22/><text x=%22200%22 y=%22120%22 fill=%22%236c5ce7%22 font-size=%2240%22 text-anchor=%22middle%22>🌍</text></svg>'">
+           onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 220%22><rect fill=%22%23e8ecef%22 width=%22400%22 height=%22220%22/><text x=%22200%22 y=%22120%22 fill=%22%230084ff%22 font-size=%2240%22 text-anchor=%22middle%22>🌍</text></svg>'">
       <div class="card-badge">
         <span class="badge badge-weather"><i class="fas ${getWeatherFAIcon(dest.weatherTag === 'sunny' ? 800 : dest.weatherTag === 'rainy' ? 500 : dest.weatherTag === 'cold' ? 600 : 802)}"></i> ${dest.weatherTag}</span>
         <span class="badge ${budgetClass}"><i class="fas fa-tag"></i> ${dest.budget}</span>

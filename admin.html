@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherGo — Admin Dashboard</title>
+  
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-dark: #070b16;
+      --bg-card: rgba(16, 22, 42, 0.7);
+      --border-color: rgba(0, 132, 255, 0.15);
+      --glow-color: rgba(6, 182, 212, 0.3);
+      --text-main: #f5f7fb;
+      --text-muted: #94a3b8;
+      --color-cyan: #06b6d4;
+      --color-blue: #3b82f6;
+      --color-green: #10b981;
+      --color-red: #ef4444;
+      --color-orange: #f59e0b;
+      --font-family: 'Poppins', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 50%, #0c1224, #030712);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: 80px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(16, 22, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 1000;
+      padding: 15px 0;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo i {
+      color: var(--color-cyan);
+      filter: drop-shadow(0 0 8px var(--color-cyan));
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, var(--text-main), var(--color-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--color-cyan);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--color-cyan), var(--color-blue));
+      color: white;
+      box-shadow: 0 4px 10px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-cyan:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(6, 182, 212, 0.5);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--color-red);
+      color: #f87171;
+    }
+
+    .btn-danger:hover {
+      background: var(--color-red);
+      color: white;
+    }
+
+    /* Dashboard Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin: 40px 0 30px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .metric-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(6, 182, 212, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      color: var(--color-cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+    }
+
+    .metric-card:nth-child(2) .metric-icon {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--color-orange);
+    }
+    .metric-card:nth-child(3) .metric-icon {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--color-green);
+    }
+
+    .metric-info h3 {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-info p {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Content Area */
+    .content-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+      margin-bottom: 50px;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 15px 10px 45px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      color: var(--text-main);
+      outline: none;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--color-cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 15px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+      font-size: 0.92rem;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .dest-img-thumb {
+      width: 60px;
+      height: 45px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tag-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .tag-sunny { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .tag-rainy { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .tag-cloudy { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .tag-cold { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+    .tag-clear { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-edit {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+    .btn-edit:hover {
+      background: var(--color-blue);
+      color: white;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+    .btn-delete:hover {
+      background: var(--color-red);
+      color: white;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: #0f1526;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 20px var(--glow-color);
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+      scrollbar-width: thin;
+    }
+
+    .modal-overlay.show .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 15px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--color-red);
+    }
+
+    /* Modal Form Control */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 15px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--text-main);
+      outline: none;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--color-cyan);
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.2);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-top: 25px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 20px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 15px 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 3000;
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.success { border-left: 4px solid var(--color-green); }
+    .toast.error { border-left: 4px solid var(--color-red); }
+    .toast i { font-size: 1.2rem; }
+    .toast.success i { color: var(--color-green); }
+    .toast.error i { color: var(--color-red); }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <i class="fas fa-cloud-sun"></i>
+        <span>WeatherGo Admin</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline"><i class="fas fa-home"></i> View Site</a>
+        <button id="logout-btn" class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Metrics Section -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon"><i class="fas fa-map-location-dot"></i></div>
+        <div class="metric-info">
+          <h3>Total Destinasi</h3>
+          <p id="metric-total">0</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon"><i class="fas fa-sun"></i></div>
+        <div class="metric-info">
+          <h3>Weather Tags</h3>
+          <p id="metric-tags">5</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon"><i class="fas fa-tags"></i></div>
+        <div class="metric-info">
+          <h3>Kategori</h3>
+          <p id="metric-categories">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="content-card">
+      <div class="content-header">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="search-input" class="search-input" placeholder="Cari destinasi...">
+        </div>
+        <button id="add-dest-btn" class="btn btn-cyan"><i class="fas fa-plus"></i> Tambah Destinasi</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Nama Wisata</th>
+              <th>Lokasi</th>
+              <th>Kategori</th>
+              <th>Tag Cuaca</th>
+              <th>Budget</th>
+              <th>Rating</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="destinations-tbody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 10px;"></i><br>
+                Memuat data destinasi...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRUD Modal -->
+  <div id="dest-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Tambah Destinasi</h2>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <form id="dest-form">
+        <input type="hidden" id="dest-id">
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label for="dest-name">Nama Destinasi *</label>
+            <input type="text" id="dest-name" class="form-control" placeholder="Contoh: Pantai Pandawa" required>
+          </div>
+          <div class="form-group form-group-full">
+            <label for="dest-location">Lokasi *</label>
+            <input type="text" id="dest-location" class="form-control" placeholder="Contoh: Badung, Bali, Indonesia" required>
+          </div>
+          <div class="form-group">
+            <label for="dest-lat">Latitude *</label>
+            <input type="number" id="dest-lat" class="form-control" step="any" placeholder="Contoh: -8.845" required>
+          </div>
+          <div class="form-group">
+            <label for="dest-lng">Longitude *</label>
+            <input type="number" id="dest-lng" class="form-control" step="any" placeholder="Contoh: 115.186" required>
+          </div>
+          <div class="form-group form-group-full">
+            <label for="dest-desc">Deskripsi</label>
+            <textarea id="dest-desc" class="form-control" placeholder="Tulis deskripsi singkat mengenai destinasi wisata ini..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="dest-category">Kategori *</label>
+            <select id="dest-category" class="form-control" required>
+              <option value="beach">Beach</option>
+              <option value="mountain">Mountain</option>
+              <option value="cafe">Cafe</option>
+              <option value="nature">Nature</option>
+              <option value="waterfall">Waterfall</option>
+              <option value="temple">Temple</option>
+              <option value="market">Market</option>
+              <option value="lake">Lake</option>
+              <option value="museum">Museum</option>
+              <option value="resort">Resort</option>
+              <option value="landmark">Landmark</option>
+              <option value="garden">Garden</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dest-weather">Tag Cuaca *</label>
+            <select id="dest-weather" class="form-control" required>
+              <option value="sunny">Sunny</option>
+              <option value="rainy">Rainy</option>
+              <option value="cold">Cold</option>
+              <option value="cloudy">Cloudy</option>
+              <option value="clear">Clear</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dest-budget-cat">Filter Budget *</label>
+            <select id="dest-budget-cat" class="form-control" required>
+              <option value="Free">Free</option>
+              <option value="Under Rp50K">Under Rp50K</option>
+              <option value="Rp50K-100K">Rp50K-100K</option>
+              <option value="Rp100K-300K">Rp100K-300K</option>
+              <option value="Luxury">Luxury</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dest-budget-val">Estimasi Biaya Masuk (IDR) *</label>
+            <input type="number" id="dest-budget-val" class="form-control" placeholder="Contoh: 50000" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="dest-rating">Rating (1.0 - 5.0)</label>
+            <input type="number" id="dest-rating" class="form-control" step="0.1" min="1" max="5" placeholder="Contoh: 4.8">
+          </div>
+          <div class="form-group">
+            <label for="dest-image">URL Foto Destinasi</label>
+            <input type="text" id="dest-image" class="form-control" placeholder="Contoh: assets/images/beach.png">
+          </div>
+          <div class="form-group">
+            <label for="dest-hours">Jam Operasional</label>
+            <input type="text" id="dest-hours" class="form-control" placeholder="Contoh: 08:00 - 18:00">
+          </div>
+          <div class="form-group">
+            <label for="dest-season">Waktu Terbaik Kunjung</label>
+            <input type="text" id="dest-season" class="form-control" placeholder="Contoh: April - Oktober">
+          </div>
+          <div class="form-group form-group-full">
+            <label for="dest-activities">Aktivitas (Pisahkan dengan koma)</label>
+            <input type="text" id="dest-activities" class="form-control" placeholder="Contoh: swimming, photography, surfing">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="modal-cancel-btn">Batal</button>
+          <button type="submit" class="btn btn-cyan" id="modal-submit-btn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast">
+    <i id="toast-icon" class="fas"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- JS Scripts -->
+  <script src="js/admin.js"></script>
+</body>
+</html>

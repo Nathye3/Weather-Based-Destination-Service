@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherGo — API Documentation</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --bg-code: #0d1117;
+      --border: rgba(148, 163, 184, 0.1);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-green: #22c55e;
+      --accent-orange: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --glass-bg: rgba(30, 41, 59, 0.8);
+      --glass-border: rgba(148, 163, 184, 0.08);
+      --radius: 12px;
+      --radius-lg: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+      --method-get: #22c55e;
+      --method-post: #3b82f6;
+      --method-put: #f59e0b;
+      --method-delete: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background Grid */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .bg-glow {
+      position: fixed; top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    .bg-glow-2 {
+      position: fixed; bottom: -200px; left: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    /* Layout */
+    .app-container {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+    }
+
+    /* Header */
+    .api-header {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .header-logo {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
+    }
+
+    .header-title h1 {
+      font-size: 1.8rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .header-title p {
+      font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;
+    }
+
+    .header-desc {
+      font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6;
+      max-width: 700px;
+    }
+
+    .header-badges {
+      display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+    }
+
+    .badge i { font-size: 0.7rem; }
+    .badge-blue { color: var(--accent-blue); border-color: rgba(59,130,246,0.2); }
+    .badge-green { color: var(--accent-green); border-color: rgba(34,197,94,0.2); }
+    .badge-orange { color: var(--accent-orange); border-color: rgba(245,158,11,0.2); }
+
+    /* Base URL Bar */
+    .base-url-bar {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg-code); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 18px;
+      margin-bottom: 36px; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .base-url-bar .label {
+      color: var(--text-muted); font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .base-url-bar .url {
+      color: var(--accent-cyan);
+      word-break: break-all;
+    }
+
+    .base-url-bar .copy-btn {
+      margin-left: auto; cursor: pointer;
+      background: none; border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 8px;
+      padding: 6px 12px; font-size: 0.75rem;
+      transition: var(--transition);
+      white-space: nowrap;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .base-url-bar .copy-btn:hover {
+      color: var(--accent-cyan); border-color: var(--accent-cyan);
+    }
+
+    /* Section Title */
+    .section-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.1rem; font-weight: 700;
+      margin-bottom: 20px; color: var(--text-primary);
+    }
+
+    .section-title i {
+      color: var(--accent-blue); font-size: 1rem;
+    }
+
+    .section-title .count {
+      font-size: 0.7rem; color: var(--text-muted);
+      background: var(--bg-code); padding: 3px 10px;
+      border-radius: 10px; font-weight: 600;
+    }
+
+    /* Endpoint Card */
+    .endpoint-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .endpoint-card:hover {
+      border-color: rgba(148, 163, 184, 0.2);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .endpoint-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px; cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .endpoint-header:hover {
+      background: rgba(148, 163, 184, 0.03);
+    }
+
+    .method-badge {
+      padding: 5px 12px; border-radius: 6px;
+      font-size: 0.7rem; font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.5px;
+      min-width: 56px; text-align: center;
+    }
+
+    .method-GET { background: rgba(34,197,94,0.12); color: var(--method-get); }
+    .method-POST { background: rgba(59,130,246,0.12); color: var(--method-post); }
+    .method-PUT { background: rgba(245,158,11,0.12); color: var(--method-put); }
+    .method-DELETE { background: rgba(239,68,68,0.12); color: var(--method-delete); }
+
+    .endpoint-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .endpoint-path .param {
+      color: var(--accent-orange);
+    }
+
+    .endpoint-desc {
+      font-size: 0.8rem; color: var(--text-muted);
+      margin-left: auto; padding-right: 8px;
+    }
+
+    .endpoint-toggle {
+      color: var(--text-muted); font-size: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .endpoint-card.open .endpoint-toggle {
+      transform: rotate(180deg);
+    }
+
+    .auth-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 12px;
+      font-size: 0.65rem; font-weight: 700;
+      background: rgba(168, 85, 247, 0.12); color: var(--accent-purple);
+      white-space: nowrap;
+    }
+
+    /* Endpoint Body (Expandable) */
+    .endpoint-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease;
+      border-top: 0px solid transparent;
+    }
+
+    .endpoint-card.open .endpoint-body {
+      max-height: 2000px;
+      border-top: 1px solid var(--border);
+    }
+
+    .endpoint-content {
+      padding: 20px;
+    }
+
+    .content-section {
+      margin-bottom: 20px;
+    }
+
+    .content-section:last-child { margin-bottom: 0; }
+
+    .content-label {
+      font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); margin-bottom: 10px;
+    }
+
+    /* Parameter Table */
+    .params-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .params-table th {
+      text-align: left; padding: 8px 12px;
+      font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+    }
+
+    .params-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+      vertical-align: top;
+    }
+
+    .params-table tr:last-child td { border-bottom: none; }
+
+    .param-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600; color: var(--accent-cyan);
+      font-size: 0.8rem;
+    }
+
+    .param-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; color: var(--text-muted);
+    }
+
+    .param-required {
+      font-size: 0.65rem; font-weight: 700;
+      color: var(--accent-red); margin-left: 6px;
+    }
+
+    .param-optional {
+      font-size: 0.65rem; font-weight: 600;
+      color: var(--text-muted); margin-left: 6px;
+    }
+
+    /* Code Block */
+    .code-block {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .code-header .copy-code {
+      cursor: pointer; background: none; border: none;
+      color: var(--text-muted); font-size: 0.75rem;
+      transition: var(--transition);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .code-header .copy-code:hover { color: var(--accent-cyan); }
+
+    .code-body {
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text-secondary);
+    }
+
+    .code-body .key { color: #7dd3fc; }
+    .code-body .string { color: #a5d6a7; }
+    .code-body .number { color: #f59e0b; }
+    .code-body .bool { color: #c084fc; }
+    .code-body .null { color: #64748b; }
+
+    /* Try It Panel */
+    .try-it-panel {
+      background: rgba(59,130,246,0.04);
+      border: 1px solid rgba(59,130,246,0.1);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .try-it-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 12px; font-size: 0.8rem;
+      font-weight: 700; color: var(--accent-blue);
+    }
+
+    .try-it-url {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+
+    .try-it-url input {
+      flex: 1; background: var(--bg-code);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 14px; color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; outline: none;
+      transition: var(--transition);
+    }
+
+    .try-it-url input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .try-it-btn {
+      padding: 10px 20px; border: none; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      color: white; font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; transition: var(--transition);
+      white-space: nowrap; font-family: 'Inter', sans-serif;
+    }
+
+    .try-it-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .try-it-btn:disabled {
+      opacity: 0.6; cursor: not-allowed; transform: none;
+    }
+
+    .try-it-result {
+      margin-top: 12px;
+    }
+
+    .try-it-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.75rem; margin-bottom: 8px;
+    }
+
+    .status-code {
+      padding: 3px 10px; border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700; font-size: 0.7rem;
+    }
+
+    .status-200 { background: rgba(34,197,94,0.12); color: var(--method-get); }
+    .status-201 { background: rgba(59,130,246,0.12); color: var(--method-post); }
+    .status-400 { background: rgba(245,158,11,0.12); color: var(--method-put); }
+    .status-500 { background: rgba(239,68,68,0.12); color: var(--method-delete); }
+
+    .status-time {
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Tabs in endpoint */
+    .endpoint-tabs {
+      display: flex; gap: 0; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .endpoint-tab {
+      padding: 8px 16px; font-size: 0.75rem;
+      font-weight: 600; color: var(--text-muted);
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: var(--transition);
+      background: none; border-top: none; border-left: none; border-right: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .endpoint-tab:hover { color: var(--text-secondary); }
+
+    .endpoint-tab.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Navigation */
+    .nav-back {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-muted); text-decoration: none;
+      font-size: 0.85rem; font-weight: 500;
+      margin-bottom: 24px; transition: var(--transition);
+    }
+
+    .nav-back:hover { color: var(--accent-cyan); }
+
+    /* Footer */
+    .api-footer {
+      text-align: center; padding: 40px 0;
+      color: var(--text-muted); font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-top { flex-direction: column; align-items: flex-start; }
+      .endpoint-header { flex-wrap: wrap; gap: 8px; }
+      .endpoint-desc { margin-left: 0; width: 100%; padding: 0; }
+      .try-it-url { flex-direction: column; }
+      .base-url-bar { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-glow-2"></div>
+
+  <div class="app-container">
+
+    <!-- Header -->
+    <header class="api-header">
+      <a href="index.html" class="nav-back"><i class="fas fa-arrow-left"></i> Kembali ke WeatherGo</a>
+      <div class="header-top">
+        <div class="header-logo"><i class="fas fa-cloud-sun"></i></div>
+        <div class="header-title">
+          <h1>WeatherGo API</h1>
+          <p>REST API Documentation &mdash; v1.0</p>
+        </div>
+      </div>
+      <p class="header-desc">
+        Dokumentasi lengkap API backend WeatherGo. Semua endpoint mendukung format JSON.
+        Data destinasi dan user tersimpan di database <strong>MySQL</strong>.
+      </p>
+      <div class="header-badges">
+        <span class="badge badge-green"><i class="fas fa-circle"></i> Server Online</span>
+        <span class="badge badge-blue"><i class="fas fa-database"></i> MySQL Database</span>
+        <span class="badge badge-orange"><i class="fas fa-shield-halved"></i> JWT Authentication</span>
+      </div>
+    </header>
+
+    <!-- Base URL -->
+    <div class="base-url-bar">
+      <span class="label">BASE URL</span>
+      <span class="url" id="base-url">http://localhost:8000</span>
+      <button class="copy-btn" onclick="copyText('base-url')"><i class="fas fa-copy"></i> Copy</button>
+    </div>
+
+    <!-- ==================== DESTINATIONS ==================== -->
+    <div class="section-title">
+      <i class="fas fa-map-marker-alt"></i> Destinations
+      <span class="count">4 endpoints</span>
+    </div>
+
+    <!-- GET /api/destinations -->
+    <div class="endpoint-card" id="ep-get-dest">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-get-dest')">
+        <span class="method-badge method-GET">GET</span>
+        <span class="endpoint-path">/api/destinations</span>
+        <span class="endpoint-desc">Ambil semua destinasi wisata</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="endpoint-tabs">
+            <button class="endpoint-tab active" onclick="switchTab(this, 'ep-get-dest')">Response</button>
+            <button class="endpoint-tab" onclick="switchTab(this, 'ep-get-dest')">Try It</button>
+          </div>
+
+          <div class="tab-content active" data-tab="Response">
+            <div class="content-section">
+              <div class="content-label">Response Body (200 OK)</div>
+              <div class="code-block">
+                <div class="code-header">
+                  <span>application/json</span>
+                  <button class="copy-code" onclick="copyCodeBlock(this)"><i class="fas fa-copy"></i> Copy</button>
+                </div>
+                <div class="code-body">{
+  <span class="key">"destinations"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="number">1</span>,
+      <span class="key">"name"</span>: <span class="string">"Kuta Beach"</span>,
+      <span class="key">"location"</span>: <span class="string">"Bali, Indonesia"</span>,
+      <span class="key">"lat"</span>: <span class="number">-8.718</span>,
+      <span class="key">"lng"</span>: <span class="number">115.169</span>,
+      <span class="key">"description"</span>: <span class="string">"World-famous beach..."</span>,
+      <span class="key">"image"</span>: <span class="string">"assets/images/beach.png"</span>,
+      <span class="key">"rating"</span>: <span class="number">4.7</span>,
+      <span class="key">"budget"</span>: <span class="string">"Rp50K-100K"</span>,
+      <span class="key">"budgetValue"</span>: <span class="number">75000</span>,
+      <span class="key">"weatherTag"</span>: <span class="string">"sunny"</span>,
+      <span class="key">"category"</span>: <span class="string">"beach"</span>,
+      <span class="key">"activities"</span>: [<span class="string">"swimming"</span>, <span class="string">"surfing"</span>],
+      <span class="key">"openHours"</span>: <span class="string">"24 Hours"</span>,
+      <span class="key">"bestTime"</span>: <span class="string">"April - October"</span>
+    }
+  ]
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="Try It">
+            <div class="try-it-panel">
+              <div class="try-it-header"><i class="fas fa-play-circle"></i> Test Endpoint</div>
+              <div class="try-it-url">
+                <input type="text" value="http://localhost:8000/api/destinations" readonly>
+                <button class="try-it-btn" onclick="tryRequest(this, 'GET', '/api/destinations')">
+                  <i class="fas fa-paper-plane"></i> Send
+                </button>
+              </div>
+              <div class="try-it-result" id="result-get-dest"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/destinations -->
+    <div class="endpoint-card" id="ep-post-dest">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-post-dest')">
+        <span class="method-badge method-POST">POST</span>
+        <span class="endpoint-path">/api/destinations</span>
+        <span class="auth-badge"><i class="fas fa-lock"></i> Admin</span>
+        <span class="endpoint-desc">Tambah destinasi baru</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">Request Body</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">name</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama destinasi</td></tr>
+                <tr><td><span class="param-name">location</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Lokasi / kota</td></tr>
+                <tr><td><span class="param-name">lat</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Latitude</td></tr>
+                <tr><td><span class="param-name">lng</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Longitude</td></tr>
+                <tr><td><span class="param-name">description</span><span class="param-optional">optional</span></td><td><span class="param-type">string</span></td><td>Deskripsi singkat</td></tr>
+                <tr><td><span class="param-name">rating</span><span class="param-optional">optional</span></td><td><span class="param-type">number</span></td><td>Rating (1-5)</td></tr>
+                <tr><td><span class="param-name">budget</span><span class="param-optional">optional</span></td><td><span class="param-type">string</span></td><td>Kisaran harga</td></tr>
+                <tr><td><span class="param-name">category</span><span class="param-optional">optional</span></td><td><span class="param-type">string</span></td><td>beach, cafe, mountain, dll.</td></tr>
+                <tr><td><span class="param-name">weatherTag</span><span class="param-optional">optional</span></td><td><span class="param-type">string</span></td><td>sunny, rainy, cold, dll.</td></tr>
+                <tr><td><span class="param-name">activities</span><span class="param-optional">optional</span></td><td><span class="param-type">array</span></td><td>Daftar aktivitas</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="content-section">
+            <div class="content-label">Example Request Body</div>
+            <div class="code-block">
+              <div class="code-header"><span>application/json</span><button class="copy-code" onclick="copyCodeBlock(this)"><i class="fas fa-copy"></i> Copy</button></div>
+              <div class="code-body">{
+  <span class="key">"name"</span>: <span class="string">"Pantai Indah Kapuk"</span>,
+  <span class="key">"location"</span>: <span class="string">"Jakarta, Indonesia"</span>,
+  <span class="key">"lat"</span>: <span class="number">-6.11</span>,
+  <span class="key">"lng"</span>: <span class="number">106.74</span>,
+  <span class="key">"description"</span>: <span class="string">"Modern coastal area"</span>,
+  <span class="key">"rating"</span>: <span class="number">4.3</span>,
+  <span class="key">"budget"</span>: <span class="string">"Rp50K-100K"</span>,
+  <span class="key">"category"</span>: <span class="string">"beach"</span>,
+  <span class="key">"weatherTag"</span>: <span class="string">"sunny"</span>,
+  <span class="key">"activities"</span>: [<span class="string">"dining"</span>, <span class="string">"walking"</span>]
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUT /api/destinations/:id -->
+    <div class="endpoint-card" id="ep-put-dest">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-put-dest')">
+        <span class="method-badge method-PUT">PUT</span>
+        <span class="endpoint-path">/api/destinations/<span class="param">:id</span></span>
+        <span class="auth-badge"><i class="fas fa-lock"></i> Admin</span>
+        <span class="endpoint-desc">Update destinasi berdasarkan ID</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">URL Parameters</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">id</span><span class="param-required">required</span></td><td><span class="param-type">integer</span></td><td>ID destinasi yang akan di-update</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="content-section">
+            <div class="content-label">Response (200 OK)</div>
+            <div class="code-block">
+              <div class="code-header"><span>application/json</span></div>
+              <div class="code-body">{
+  <span class="key">"message"</span>: <span class="string">"Destination updated successfully"</span>,
+  <span class="key">"destination"</span>: { <span class="key">...</span> }
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE /api/destinations/:id -->
+    <div class="endpoint-card" id="ep-del-dest">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-del-dest')">
+        <span class="method-badge method-DELETE">DELETE</span>
+        <span class="endpoint-path">/api/destinations/<span class="param">:id</span></span>
+        <span class="auth-badge"><i class="fas fa-lock"></i> Admin</span>
+        <span class="endpoint-desc">Hapus destinasi berdasarkan ID</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">URL Parameters</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">id</span><span class="param-required">required</span></td><td><span class="param-type">integer</span></td><td>ID destinasi yang akan dihapus</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="content-section">
+            <div class="content-label">Response (200 OK)</div>
+            <div class="code-block">
+              <div class="code-header"><span>application/json</span></div>
+              <div class="code-body">{
+  <span class="key">"message"</span>: <span class="string">"Destination deleted successfully"</span>,
+  <span class="key">"id"</span>: <span class="number">1</span>
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== AUTH ==================== -->
+    <div class="section-title" style="margin-top: 40px;">
+      <i class="fas fa-shield-halved"></i> Authentication
+      <span class="count">3 endpoints</span>
+    </div>
+
+    <!-- POST /api/auth/login -->
+    <div class="endpoint-card" id="ep-login">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-login')">
+        <span class="method-badge method-POST">POST</span>
+        <span class="endpoint-path">/api/auth/login</span>
+        <span class="endpoint-desc">Login dan dapatkan JWT token</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="endpoint-tabs">
+            <button class="endpoint-tab active" onclick="switchTab(this, 'ep-login')">Parameters</button>
+            <button class="endpoint-tab" onclick="switchTab(this, 'ep-login')">Response</button>
+            <button class="endpoint-tab" onclick="switchTab(this, 'ep-login')">Try It</button>
+          </div>
+
+          <div class="tab-content active" data-tab="Parameters">
+            <div class="content-section">
+              <div class="content-label">Request Body</div>
+              <table class="params-table">
+                <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="param-name">username</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama pengguna</td></tr>
+                  <tr><td><span class="param-name">password</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Kata sandi</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="Response">
+            <div class="content-section">
+              <div class="content-label">Success Response (200 OK)</div>
+              <div class="code-block">
+                <div class="code-header"><span>application/json</span></div>
+                <div class="code-body">{
+  <span class="key">"message"</span>: <span class="string">"Login successful"</span>,
+  <span class="key">"token"</span>: <span class="string">"eyJhbGciOiJIUzI1NiIsInR5cCI6..."</span>,
+  <span class="key">"user"</span>: {
+    <span class="key">"id"</span>: <span class="number">1</span>,
+    <span class="key">"username"</span>: <span class="string">"admin"</span>,
+    <span class="key">"role"</span>: <span class="string">"admin"</span>,
+    <span class="key">"name"</span>: <span class="string">"Administrator"</span>
+  }
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="Try It">
+            <div class="try-it-panel">
+              <div class="try-it-header"><i class="fas fa-play-circle"></i> Test Login</div>
+              <div class="content-section">
+                <div class="content-label">Username</div>
+                <input type="text" id="login-user" value="admin" style="width:100%;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.8rem;outline:none;margin-bottom:10px;">
+                <div class="content-label">Password</div>
+                <input type="text" id="login-pass" value="admin123" style="width:100%;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.8rem;outline:none;margin-bottom:12px;">
+              </div>
+              <button class="try-it-btn" onclick="tryLogin(this)" style="width:100%;">
+                <i class="fas fa-sign-in-alt"></i> Login
+              </button>
+              <div class="try-it-result" id="result-login"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/auth/register -->
+    <div class="endpoint-card" id="ep-register">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-register')">
+        <span class="method-badge method-POST">POST</span>
+        <span class="endpoint-path">/api/auth/register</span>
+        <span class="endpoint-desc">Daftar akun pengguna baru</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">Request Body</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">username</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama pengguna baru</td></tr>
+                <tr><td><span class="param-name">password</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Kata sandi</td></tr>
+                <tr><td><span class="param-name">name</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama lengkap</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/auth/me -->
+    <div class="endpoint-card" id="ep-me">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-me')">
+        <span class="method-badge method-GET">GET</span>
+        <span class="endpoint-path">/api/auth/me</span>
+        <span class="auth-badge"><i class="fas fa-lock"></i> Token</span>
+        <span class="endpoint-desc">Info user saat ini berdasarkan token</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">Headers</div>
+            <table class="params-table">
+              <thead><tr><th>Header</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">Authorization</span></td><td><span class="param-type">Bearer &lt;jwt_token&gt;</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== WEATHER ==================== -->
+    <div class="section-title" style="margin-top: 40px;">
+      <i class="fas fa-cloud-sun"></i> Weather Proxy
+      <span class="count">4 endpoints</span>
+    </div>
+
+    <!-- GET /api/weather/city -->
+    <div class="endpoint-card" id="ep-weather-city">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-weather-city')">
+        <span class="method-badge method-GET">GET</span>
+        <span class="endpoint-path">/api/weather/city?q=<span class="param">Jakarta</span></span>
+        <span class="endpoint-desc">Cuaca berdasarkan nama kota</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="endpoint-tabs">
+            <button class="endpoint-tab active" onclick="switchTab(this, 'ep-weather-city')">Parameters</button>
+            <button class="endpoint-tab" onclick="switchTab(this, 'ep-weather-city')">Try It</button>
+          </div>
+
+          <div class="tab-content active" data-tab="Parameters">
+            <div class="content-section">
+              <div class="content-label">Query Parameters</div>
+              <table class="params-table">
+                <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="param-name">q</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama kota (mis: Jakarta, Bandung, Tokyo)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="Try It">
+            <div class="try-it-panel">
+              <div class="try-it-header"><i class="fas fa-play-circle"></i> Test Weather</div>
+              <div class="try-it-url">
+                <input type="text" id="weather-city-input" value="Jakarta" placeholder="Nama kota..." style="flex:1;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.8rem;outline:none;">
+                <button class="try-it-btn" onclick="tryWeatherCity(this)">
+                  <i class="fas fa-paper-plane"></i> Send
+                </button>
+              </div>
+              <div class="try-it-result" id="result-weather-city"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/weather/coords -->
+    <div class="endpoint-card" id="ep-weather-coords">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-weather-coords')">
+        <span class="method-badge method-GET">GET</span>
+        <span class="endpoint-path">/api/weather/coords?lat=<span class="param">-6.2</span>&lon=<span class="param">106.8</span></span>
+        <span class="endpoint-desc">Cuaca berdasarkan koordinat</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">Query Parameters</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">lat</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Latitude</td></tr>
+                <tr><td><span class="param-name">lon</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Longitude</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/weather/forecast -->
+    <div class="endpoint-card" id="ep-forecast">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-forecast')">
+        <span class="method-badge method-GET">GET</span>
+        <span class="endpoint-path">/api/weather/forecast?lat=<span class="param">-6.2</span>&lon=<span class="param">106.8</span></span>
+        <span class="endpoint-desc">Prakiraan cuaca 5 hari</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">Query Parameters</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">lat</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Latitude</td></tr>
+                <tr><td><span class="param-name">lon</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Longitude</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/weather/air_quality -->
+    <div class="endpoint-card" id="ep-air">
+      <div class="endpoint-header" onclick="toggleEndpoint('ep-air')">
+        <span class="method-badge method-GET">GET</span>
+        <span class="endpoint-path">/api/weather/air_quality?lat=<span class="param">-6.2</span>&lon=<span class="param">106.8</span></span>
+        <span class="endpoint-desc">Kualitas udara (AQI)</span>
+        <i class="fas fa-chevron-down endpoint-toggle"></i>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-content">
+          <div class="content-section">
+            <div class="content-label">Query Parameters</div>
+            <table class="params-table">
+              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param-name">lat</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Latitude</td></tr>
+                <tr><td><span class="param-name">lon</span><span class="param-required">required</span></td><td><span class="param-type">number</span></td><td>Longitude</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="api-footer">
+      <p>&copy; 2026 WeatherGo API. Built with <i class="fas fa-heart" style="color: var(--accent-red);"></i> Node.js + Express + MySQL</p>
+    </footer>
+  </div>
+
+  <script>
+    // Toggle endpoint expand/collapse
+    function toggleEndpoint(id) {
+      const card = document.getElementById(id);
+      card.classList.toggle('open');
+    }
+
+    // Tab switching
+    function switchTab(btn, cardId) {
+      const card = document.getElementById(cardId);
+      const tabs = card.querySelectorAll('.endpoint-tab');
+      const contents = card.querySelectorAll('.tab-content');
+
+      tabs.forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      const tabName = btn.textContent.trim();
+      contents.forEach(c => {
+        c.classList.toggle('active', c.getAttribute('data-tab') === tabName);
+      });
+    }
+
+    // Copy text
+    function copyText(elemId) {
+      const text = document.getElementById(elemId).textContent;
+      navigator.clipboard.writeText(text);
+      showCopyToast();
+    }
+
+    function copyCodeBlock(btn) {
+      const codeBody = btn.closest('.code-block').querySelector('.code-body');
+      navigator.clipboard.writeText(codeBody.textContent);
+      showCopyToast();
+    }
+
+    function showCopyToast() {
+      const toast = document.createElement('div');
+      toast.textContent = '✓ Copied!';
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#22c55e;color:white;padding:10px 20px;border-radius:8px;font-size:0.8rem;font-weight:600;z-index:9999;animation:fadeIn 0.3s ease;';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 1500);
+    }
+
+    // Format JSON with syntax highlighting
+    function formatJsonHtml(obj) {
+      const json = JSON.stringify(obj, null, 2);
+      return json
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+        .replace(/: "([^"]*)"/g, ': <span class="string">"$1"</span>')
+        .replace(/: (\d+\.?\d*)/g, ': <span class="number">$1</span>')
+        .replace(/: (true|false)/g, ': <span class="bool">$1</span>')
+        .replace(/: (null)/g, ': <span class="null">$1</span>');
+    }
+
+    // Render result
+    function renderResult(containerId, status, data, time) {
+      const container = document.getElementById(containerId);
+      const statusClass = status < 300 ? 'status-200' : status < 500 ? 'status-400' : 'status-500';
+      container.innerHTML = `
+        <div class="try-it-status">
+          <span class="status-code ${statusClass}">${status}</span>
+          <span class="status-time">${time}ms</span>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Response</span></div>
+          <div class="code-body" style="max-height:400px;overflow:auto;">${formatJsonHtml(data)}</div>
+        </div>
+      `;
+    }
+
+    // Try GET request
+    async function tryRequest(btn, method, path) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+      const start = Date.now();
+      try {
+        const res = await fetch('http://localhost:8000' + path);
+        const data = await res.json();
+        renderResult('result-get-dest', res.status, data, Date.now() - start);
+      } catch (err) {
+        renderResult('result-get-dest', 500, { error: err.message }, Date.now() - start);
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send';
+    }
+
+    // Try Login
+    async function tryLogin(btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+      const start = Date.now();
+      const username = document.getElementById('login-user').value;
+      const password = document.getElementById('login-pass').value;
+      try {
+        const res = await fetch('http://localhost:8000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        renderResult('result-login', res.status, data, Date.now() - start);
+      } catch (err) {
+        renderResult('result-login', 500, { error: err.message }, Date.now() - start);
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+    }
+
+    // Try Weather by City
+    async function tryWeatherCity(btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+      const start = Date.now();
+      const city = document.getElementById('weather-city-input').value;
+      try {
+        const res = await fetch(`http://localhost:8000/api/weather/city?q=${encodeURIComponent(city)}`);
+        const data = await res.json();
+        renderResult('result-weather-city', res.status, data, Date.now() - start);
+      } catch (err) {
+        renderResult('result-weather-city', 500, { error: err.message }, Date.now() - start);
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send';
+    }
+  </script>
+</body>
+</html>
