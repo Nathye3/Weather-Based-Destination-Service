@@ -205,13 +205,19 @@
 }
 
 .activity-tag {
-  padding: 3px 10px;
+  padding: 4px 12px;
   background: rgba(0, 132, 255, 0.06);
-  border: 1px solid rgba(0, 132, 255, 0.15);
+  border: 1px solid rgba(0, 132, 255, 0.12);
   border-radius: var(--radius-xl);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--primary);
   text-transform: capitalize;
+  transition: background 0.2s ease;
+}
+
+.activity-tag:hover {
+  background: rgba(0, 132, 255, 0.12);
 }
 
 /* ---------- Budget Filter Section ---------- */
@@ -321,9 +327,12 @@
 /* ---------- Nearby Section Extras ---------- */
 .nearby-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--space-md);
   margin-bottom: var(--space-xl);
+  text-align: center;
 }
 
 .nearby-status {

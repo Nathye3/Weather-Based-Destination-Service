@@ -143,6 +143,57 @@ async function fetchDestinations() {
 }
 
 /**
+ * Fetch reviews for a specific destination
+ * @param {number} destinationId - Destination ID
+ * @returns {Array} Array of review objects
+ */
+async function fetchReviews(destinationId) {
+  try {
+    const response = await fetch(`/api/destinations/${destinationId}/reviews`);
+    if (!response.ok) {
+      throw new Error('Failed to load reviews');
+    }
+    const data = await response.json();
+    return data.reviews || [];
+  } catch (error) {
+    console.error(`Error loading reviews for destination ${destinationId}:`, error);
+    return [];
+  }
+}
+
+/**
+ * Submit a new review for a destination
+ * @param {number} destinationId - Destination ID
+ * @param {object} reviewData - Review data (comfort_rating, weather_condition, review_text)
+ * @returns {object} API response
+ */
+async function submitReview(destinationId, reviewData) {
+  try {
+    const token = localStorage.getItem('weathergo_token');
+    if (!token) throw new Error('You must be logged in to submit a review');
+
+    const response = await fetch(`/api/destinations/${destinationId}/reviews`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(reviewData)
+    });
+
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error(errData.error || 'Failed to submit review');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error submitting review:', error);
+    throw error;
+  }
+}
+
+/**
  * Helper to check if API is configured (always true now because the backend handles it)
  * @returns {boolean}
  */

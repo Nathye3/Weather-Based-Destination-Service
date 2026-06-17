@@ -26,37 +26,43 @@ async function initApp() {
   initBackToTop();
   initAccessibility();
 
-  // 3. Load destinations data
-  await initializeDestinations();
+  try {
+    // 3. Load destinations data
+    await initializeDestinations();
 
-  // Initialize Map
-  if (typeof initializeMap === 'function') {
-    initializeMap();
+    // Initialize Map
+    if (typeof initializeMap === 'function') {
+      initializeMap();
+    }
+
+    // 4. Render initial UI
+    renderWeatherPlaceholder();
+    renderBudgetFilters('budget-filters');
+    renderActivityFilters('activity-filters');
+    renderDestinations(allDestinations, 'destinations-grid');
+
+    // 5. Set up event listeners
+    setupEventListeners();
+
+  } catch (error) {
+    console.error('Initialization error:', error);
+    showToast('Something went wrong. Please refresh the page.', 'error');
+  } finally {
+    // 6. Hide loading screen
+    hideLoadingScreen();
+
+    // 7. Initialize scroll animations (ensure this runs!)
+    setTimeout(() => {
+      initScrollAnimations();
+    }, 500);
+
+    // 8. Check for API key
+    if (!isApiKeyConfigured()) {
+      showToast('Demo mode: Using simulated weather data. Add your OpenWeatherMap API key in js/api.js for live data.', 'info', 8000);
+    }
+
+    console.log('✅ WeatherGo - Ready!');
   }
-
-  // 4. Render initial UI
-  renderWeatherPlaceholder();
-  renderBudgetFilters('budget-filters');
-  renderActivityFilters('activity-filters');
-  renderDestinations(allDestinations, 'destinations-grid');
-
-  // 5. Set up event listeners
-  setupEventListeners();
-
-  // 6. Hide loading screen
-  hideLoadingScreen();
-
-  // 7. Initialize scroll animations (after content loaded)
-  setTimeout(() => {
-    initScrollAnimations();
-  }, 2000);
-
-  // 8. Check for API key
-  if (!isApiKeyConfigured()) {
-    showToast('Demo mode: Using simulated weather data. Add your OpenWeatherMap API key in js/api.js for live data.', 'info', 8000);
-  }
-
-  console.log('✅ WeatherGo - Ready!');
 }
 
 /* ---------- Event Listeners ---------- */

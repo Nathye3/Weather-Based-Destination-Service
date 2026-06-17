@@ -210,6 +210,13 @@ function createDestinationCard(dest, index) {
     </div>
   `;
 
+  // Add click event to open details modal
+  card.addEventListener('click', () => {
+    if (typeof openDestinationModal === 'function') {
+      openDestinationModal(dest);
+    }
+  });
+
   return card;
 }
 

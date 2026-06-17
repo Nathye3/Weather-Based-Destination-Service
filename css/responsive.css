@@ -283,3 +283,34 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* ---------- Modal Responsive ---------- */
+@media (max-width: 600px) {
+  .modal-content {
+    max-width: 100%;
+    max-height: 95vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    margin-top: auto;
+  }
+
+  .modal-overlay.active {
+    align-items: flex-end;
+  }
+
+  .modal-header {
+    height: 170px;
+  }
+
+  .modal-title {
+    font-size: 1.3rem;
+  }
+
+  .modal-body {
+    padding: 16px 18px 24px;
+  }
+
+  .btn-route-modal {
+    width: 100%;
+    justify-content: center;
+  }
+}

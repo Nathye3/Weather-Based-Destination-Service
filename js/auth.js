@@ -44,6 +44,16 @@ async function initAuthSession() {
  * Update navbar for guest user (non-logged-in)
  */
 function renderGuestNavbar() {
+  // Hide all user-only sections
+  const userSections = document.querySelectorAll('.user-only-section');
+  userSections.forEach(sec => sec.style.display = 'none');
+
+  // Toggle Hero Search vs CTA
+  const heroSearch = document.getElementById('hero-search-wrapper');
+  const heroCta = document.getElementById('hero-cta-wrapper');
+  if (heroSearch) heroSearch.style.display = 'none';
+  if (heroCta) heroCta.style.display = 'flex';
+
   // 1. For index.html style navbar (#nav-links div)
   const indexNav = document.getElementById('nav-links');
   if (indexNav) {
@@ -87,6 +97,16 @@ function renderGuestNavbar() {
  * @param {object} user - User object from JWT
  */
 function renderUserNavbar(user) {
+  // Show all user-only sections
+  const userSections = document.querySelectorAll('.user-only-section');
+  userSections.forEach(sec => sec.style.display = 'block');
+
+  // Toggle Hero Search vs CTA
+  const heroSearch = document.getElementById('hero-search-wrapper');
+  const heroCta = document.getElementById('hero-cta-wrapper');
+  if (heroSearch) heroSearch.style.display = 'flex';
+  if (heroCta) heroCta.style.display = 'none';
+
   // 1. For index.html style navbar (#nav-links div)
   const indexNav = document.getElementById('nav-links');
   if (indexNav) {

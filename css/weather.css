@@ -421,6 +421,15 @@
   font-size: 0.95rem;
 }
 
+/* ---------- Weather Dashboard Placeholder Active ---------- */
+.weather-dashboard.placeholder-active {
+  grid-template-columns: 1fr;
+}
+
+.weather-dashboard.placeholder-active #forecast-display {
+  display: none;
+}
+
 /* ---------- Weather Error ---------- */
 .weather-error {
   display: flex;
@@ -449,4 +458,39 @@
 .weather-error p {
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+/* ---------- Route Label Tooltip (Google Maps style) ---------- */
+.route-label-tooltip {
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15) !important;
+  padding: 4px 8px !important;
+  color: #1e293b !important;
+}
+
+.route-label-tooltip::before {
+  border-top-color: #ffffff !important;
+}
+
+.user-location-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+  }
 }

@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="css/cards.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/modals.css">
 </head>
 <body>
 
@@ -96,7 +97,7 @@
           Find the ideal destination that matches today's weather, your budget, and your adventure style.
         </p>
 
-        <div class="search-box">
+        <div id="hero-search-wrapper" class="search-box">
           <i class="fas fa-search"></i>
           <input
             type="text"
@@ -115,12 +116,16 @@
             <i class="fas fa-paper-plane"></i> Explore
           </button>
         </div>
+
+        <div id="hero-cta-wrapper" style="display: none; margin-top: 20px;">
+          <a href="login.html" class="btn btn-primary" style="padding: 14px 28px; font-size: 1rem; border-radius: var(--radius-md);"><i class="fas fa-sign-in-alt"></i> Masuk / Daftar Sekarang</a>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ========== WEATHER SECTION ========== -->
-  <section id="weather" class="section">
+  <section id="weather" class="section user-only-section">
     <div class="container">
       <div class="section-header fade-in">
         <span class="section-label">Live Weather</span>
@@ -167,7 +172,7 @@
   </section>
 
   <!-- ========== DESTINATIONS SECTION ========== -->
-  <section id="destinations" class="section">
+  <section id="destinations" class="section user-only-section">
     <div class="container">
       <div class="section-header fade-in">
         <span class="section-label">Smart Recommendations</span>
@@ -202,7 +207,7 @@
   </section>
 
   <!-- ========== NEARBY SECTION ========== -->
-  <section id="nearby" class="section">
+  <section id="nearby" class="section user-only-section">
     <div class="container">
       <div class="section-header fade-in">
         <span class="section-label">Near You</span>
@@ -280,6 +285,104 @@
     <i class="fas fa-arrow-up"></i>
   </button>
 
+  <!-- ========== DESTINATION DETAILS MODAL ========== -->
+  <div id="dest-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <img id="modal-dest-image" src="" alt="Destination Image">
+        <div class="modal-header-overlay">
+          <h2 id="modal-dest-title" class="modal-title">Destination Name</h2>
+          <div id="modal-dest-location" class="modal-location">
+            <i class="fas fa-map-marker-alt"></i> Location
+          </div>
+        </div>
+        <button id="modal-close-btn" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Badges / Meta row -->
+        <div class="modal-meta-row">
+          <span class="modal-badge badge-rating">
+            <i class="fas fa-star"></i> <span id="modal-dest-rating">4.0</span>
+          </span>
+          <span class="modal-badge badge-budget">
+            <i class="fas fa-tag"></i> <span id="modal-dest-budget">Free</span>
+          </span>
+          <span class="modal-badge badge-weather">
+            <i class="fas fa-cloud-sun"></i> <span id="modal-dest-weather">Sunny</span>
+          </span>
+        </div>
+
+        <!-- Description -->
+        <p id="modal-dest-desc" class="modal-description-text"></p>
+        
+        <!-- Activities Section -->
+        <div class="modal-activities-section">
+          <span class="modal-section-subtitle">Aktivitas</span>
+          <div id="modal-dest-activities"></div>
+        </div>
+
+        <!-- Route Button -->
+        <div class="modal-route-container">
+          <button id="modal-route-btn" class="btn-route-modal">
+            <i class="fas fa-route"></i> Lihat Rute Ke Sini
+          </button>
+        </div>
+
+        <hr class="modal-divider">
+
+        <div class="modal-section">
+          <div class="modal-section-title"><i class="fas fa-comments"></i> User Reviews</div>
+          
+          <div id="review-form-logged-in" class="write-review-box" style="display: none;">
+            <h4 style="margin-bottom: 16px;">Write a Review</h4>
+            <form id="review-form">
+              <div class="form-group">
+                <label>Comfort Rating</label>
+                <div class="star-rating-input">
+                  <input type="radio" id="star5" name="comfort_rating" value="5"><label for="star5"><i class="fas fa-star"></i></label>
+                  <input type="radio" id="star4" name="comfort_rating" value="4"><label for="star4"><i class="fas fa-star"></i></label>
+                  <input type="radio" id="star3" name="comfort_rating" value="3"><label for="star3"><i class="fas fa-star"></i></label>
+                  <input type="radio" id="star2" name="comfort_rating" value="2"><label for="star2"><i class="fas fa-star"></i></label>
+                  <input type="radio" id="star1" name="comfort_rating" value="1"><label for="star1"><i class="fas fa-star"></i></label>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>Weather Condition (During Visit)</label>
+                <select id="review-weather" class="form-select" required>
+                  <option value="" disabled selected>Select condition...</option>
+                  <option value="Sunny">Sunny</option>
+                  <option value="Cloudy">Cloudy</option>
+                  <option value="Rainy">Rainy</option>
+                  <option value="Cold">Cold</option>
+                  <option value="Clear">Clear Sky</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label>Your Experience</label>
+                <textarea id="review-text" class="form-textarea" placeholder="How was the comfort, crowd, and overall experience?" required></textarea>
+              </div>
+              
+              <button type="submit" id="btn-submit-review" class="btn-submit-review">Submit Review</button>
+            </form>
+          </div>
+          
+          <div id="review-form-logged-out" class="login-prompt">
+            <i class="fas fa-lock"></i>
+            <p>You must be logged in to write a review.</p>
+            <a href="login.html" class="btn btn-outline">Login or Register</a>
+          </div>
+
+          <div id="modal-reviews-list" class="review-list" style="margin-top: 20px;">
+            <!-- Reviews will be injected here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ========== JAVASCRIPT FILES (separated by responsibility) ========== -->
   <!-- Order matters: dependencies load first -->
   <script src="js/api.js"></script>
@@ -290,6 +393,7 @@
   <script src="js/ui.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/map.js"></script>
+  <script src="js/reviews.js"></script>
   <script src="js/main.js"></script>
 
 </body>

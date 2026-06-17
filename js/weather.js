@@ -132,6 +132,9 @@ function renderCurrentWeather(data, uvIndex = 0) {
   const container = document.getElementById('weather-display');
   if (!container) return;
 
+  const dashboard = document.querySelector('.weather-dashboard');
+  if (dashboard) dashboard.classList.remove('placeholder-active');
+
   const weatherCode = data.weather[0].id;
   const weatherIcon = data.weather[0].icon;
   const emoji = getWeatherEmoji(weatherCode, weatherIcon);
@@ -315,6 +318,9 @@ function renderWeatherPlaceholder() {
   const container = document.getElementById('weather-display');
   const forecastContainer = document.getElementById('forecast-display');
 
+  const dashboard = document.querySelector('.weather-dashboard');
+  if (dashboard) dashboard.classList.add('placeholder-active');
+
   if (container) {
     container.innerHTML = `
       <div class="weather-placeholder fade-in-scale visible">
@@ -340,6 +346,9 @@ function renderWeatherError(message) {
   const container = document.getElementById('weather-display');
   if (!container) return;
 
+  const dashboard = document.querySelector('.weather-dashboard');
+  if (dashboard) dashboard.classList.add('placeholder-active');
+
   container.innerHTML = `
     <div class="weather-error fade-in-scale visible">
       <i class="fas fa-triangle-exclamation"></i>
@@ -360,6 +369,9 @@ function renderWeatherError(message) {
 function renderWeatherLoading() {
   const container = document.getElementById('weather-display');
   if (!container) return;
+
+  const dashboard = document.querySelector('.weather-dashboard');
+  if (dashboard) dashboard.classList.remove('placeholder-active');
 
   container.innerHTML = `
     <div class="skeleton-card">
