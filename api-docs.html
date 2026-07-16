@@ -797,16 +797,61 @@
       </div>
       <div class="endpoint-body">
         <div class="endpoint-content">
-          <div class="content-section">
-            <div class="content-label">Request Body</div>
-            <table class="params-table">
-              <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
-              <tbody>
-                <tr><td><span class="param-name">username</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama pengguna baru</td></tr>
-                <tr><td><span class="param-name">password</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Kata sandi</td></tr>
-                <tr><td><span class="param-name">name</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama lengkap</td></tr>
-              </tbody>
-            </table>
+          <div class="endpoint-tabs">
+            <button class="endpoint-tab active" onclick="switchTab(this, 'ep-register')">Parameters</button>
+            <button class="endpoint-tab" onclick="switchTab(this, 'ep-register')">Response</button>
+            <button class="endpoint-tab" onclick="switchTab(this, 'ep-register')">Try It</button>
+          </div>
+
+          <div class="tab-content active" data-tab="Parameters">
+            <div class="content-section">
+              <div class="content-label">Request Body</div>
+              <table class="params-table">
+                <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="param-name">username</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama pengguna baru</td></tr>
+                  <tr><td><span class="param-name">password</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Kata sandi</td></tr>
+                  <tr><td><span class="param-name">name</span><span class="param-required">required</span></td><td><span class="param-type">string</span></td><td>Nama lengkap</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="Response">
+            <div class="content-section">
+              <div class="content-label">Success Response (200 OK)</div>
+              <div class="code-block">
+                <div class="code-header"><span>application/json</span></div>
+                <div class="code-body">{
+  <span class="key">"message"</span>: <span class="string">"Registration successful"</span>,
+  <span class="key">"token"</span>: <span class="string">"eyJhbGciOiJIUzI1NiIsInR5cCI6..."</span>,
+  <span class="key">"user"</span>: {
+    <span class="key">"id"</span>: <span class="number">2</span>,
+    <span class="key">"username"</span>: <span class="string">"newuser"</span>,
+    <span class="key">"role"</span>: <span class="string">"user"</span>,
+    <span class="key">"name"</span>: <span class="string">"New User"</span>
+  }
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="Try It">
+            <div class="try-it-panel">
+              <div class="try-it-header"><i class="fas fa-play-circle"></i> Test Register</div>
+              <div class="content-section">
+                <div class="content-label">Username</div>
+                <input type="text" id="register-user" placeholder="newuser" style="width:100%;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.8rem;outline:none;margin-bottom:10px;">
+                <div class="content-label">Password</div>
+                <input type="text" id="register-pass" placeholder="password123" style="width:100%;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.8rem;outline:none;margin-bottom:10px;">
+                <div class="content-label">Full Name</div>
+                <input type="text" id="register-name" placeholder="John Doe" style="width:100%;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.8rem;outline:none;margin-bottom:12px;">
+              </div>
+              <button class="try-it-btn" onclick="tryRegister(this)" style="width:100%;">
+                <i class="fas fa-user-plus"></i> Register
+              </button>
+              <div class="try-it-result" id="result-register"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1072,6 +1117,7 @@
     }
 
     // Try Weather by City
+    // Try Weather by City
     async function tryWeatherCity(btn) {
       btn.disabled = true;
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
@@ -1086,6 +1132,29 @@
       }
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send';
+    }
+
+    // Try Register
+    async function tryRegister(btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
+      const start = Date.now();
+      const username = document.getElementById('register-user').value;
+      const password = document.getElementById('register-pass').value;
+      const name = document.getElementById('register-name').value;
+      try {
+        const res = await fetch('http://localhost:8000/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, name })
+        });
+        const data = await res.json();
+        renderResult('result-register', res.status, data, Date.now() - start);
+      } catch (err) {
+        renderResult('result-register', 500, { error: err.message }, Date.now() - start);
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-user-plus"></i> Register';
     }
   </script>
 </body>
